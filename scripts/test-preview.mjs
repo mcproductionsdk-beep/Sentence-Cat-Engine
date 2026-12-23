@@ -87,7 +87,16 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Sound On' }).getAttribute('aria-pressed'), 'true');
     assert.deepEqual(await page.evaluate(() => window.catSpeech), []);
     assert.equal(await page.locator('#grid .tile').count(), 9);
-    assert.equal(await page.locator('#english').textContent(), 'I have many cats.');
+    const expectedSamples = {
+      'I have many cats.': 'Yo tengo muchos gatos.',
+      'She eats an apple.': 'Ella come una manzana.',
+      'We live in Denmark.': 'Nosotros vivimos en Dinamarca.',
+      'Tomorrow I will study Spanish.': 'Mañana estudiaré español.',
+      'The children are playing in the park.': 'Los niños juegan en el parque.',
+    };
+    const spanish = expectedSamples[await page.locator('#english').textContent()];
+    assert.ok(spanish, 'Shuffled sample must be one of the approved complete sentences');
+    const words = spanish.replace(/\.$/, '').split(' ');
     const move = async (word, correct = true) => {
       const [from, to] = await page.locator('#grid .tile').evaluateAll((tiles, [word, correct]) => [
         tiles.findIndex(tile => tile.classList.contains('player')),
@@ -119,20 +128,19 @@ try {
       });
       observer.observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
     });
-    await move('Yo', false);
+    await move(words[0], false);
     await page.waitForFunction(() => document.querySelector('#overlay').dataset.testSawNope === 'true');
     await page.waitForFunction(() => !busy);
     assert.match(await page.locator('#status').textContent(), /Wrong mouse/);
-    for (const [index, word] of ['Yo', 'tengo', 'muchos', 'gatos'].entries()) {
+    for (const [index, word] of words.entries()) {
       await move(word);
       await page.waitForFunction(step =>
         document.querySelectorAll('#sentence .done').length === step, index + 1);
-      if (index < 3) await page.waitForFunction(() => !busy);
+      if (index < words.length - 1) await page.waitForFunction(() => !busy);
     }
-    await page.waitForFunction(() => window.catSpeech.length === 5);
+    await page.waitForFunction(count => window.catSpeech.length === count, words.length + 1);
     assert.deepEqual(await page.evaluate(() => window.catSpeech), [
-      ['es-ES', 'Yo'], ['es-ES', 'tengo'], ['es-ES', 'muchos'], ['es-ES', 'gatos'],
-      ['es-ES', 'Yo tengo muchos gatos.'],
+      ...words.map(word => ['es-ES', word]), ['es-ES', spanish],
     ]);
     await page.getByRole('button', { name: 'Restart' }).click();
     await page.getByRole('button', { name: 'Pause', exact: true }).click();
