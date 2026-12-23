@@ -20,14 +20,14 @@ main{height:100vh;height:100dvh;max-width:850px;display:flex;flex-direction:colu
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(180deg,#294260,#1d3048);border-radius:8px;transition:background .12s,border-color .12s}
 .tile.player{background:linear-gradient(180deg,#174c61,#0d3447)}
 .tile .sprite{height:clamp(24px,5.5dvh,52px);width:clamp(30px,7dvh,62px);flex:0 1 auto;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #0a1528)}
-.tile .word{font-size:clamp(11px,2.2dvh,19px);line-height:1.1;max-width:100%;overflow-wrap:anywhere;color:#f4f9ff;text-shadow:1px 2px #101c2d}
+.tile .word{font-size:clamp(14px,2.8dvh,24px);line-height:1.1;max-width:100%;overflow-wrap:anywhere;color:#f4f9ff;text-shadow:1px 2px #101c2d}
 .tile.player .sprite{animation:catIdle 1.25s steps(2,end) infinite}
 .tile.pounce .sprite{animation:catPounce .2s steps(2,end) 1}
 .tile.escape .sprite{animation:mouseEscape .23s steps(2,end) 1}
 @keyframes catIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes catPounce{50%{transform:translateY(-10px) scale(1.08)}}
 @keyframes mouseEscape{50%{transform:translateX(7px) rotate(8deg)}}
-@media(max-height:620px){.tile .sprite{height:clamp(19px,4dvh,35px);width:clamp(23px,5dvh,40px)}.tile .word{font-size:clamp(10px,1.9dvh,15px)}}
+@media(max-height:620px){.tile .sprite{height:clamp(19px,4dvh,35px);width:clamp(23px,5dvh,40px)}.tile .word{font-size:clamp(12px,2.4dvh,19px)}}
 
 /* High-resolution crisp pixel sprites and actual cell-to-cell walking. */
 .tile .sprite{width:clamp(38px,8dvh,76px);height:clamp(36px,7dvh,68px)}

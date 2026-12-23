@@ -1,3 +1,5 @@
+// Shuffle complete sentence entries (never individual tokens) at each new game.
+function shuffledPracticeOrder(items){const next=[...items];for(let i=next.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[next[i],next[j]]=[next[j],next[i]];}return next;}
 'use strict';
 let examples=[
 {en:'I have many cats.',es:'Yo tengo muchos gatos.',words:['Yo','tengo','muchos','gatos'],distractors:['tienes','somos','perros','gato','tiene','hay','unas','grandes','soy','ellos','pocos','casa','tenemos']},
@@ -118,7 +120,7 @@ async function move(dir){
   if(await ready(token)){busy=false;render()}
  }
 }
-function restart(){epoch++;activeJump?.cancel();lifecycle.begin();paused=false;$('pause').textContent='Pause';epoch++;if('speechSynthesis' in window)window.speechSynthesis.cancel();timeout?.cancel();hideOverlay();busy=false;round=0;step=0;pos=4;makeBoard();$('status').textContent='Catch the correct mouse to build the sentence.'}
+function restart(){examples=shuffledPracticeOrder(examples);epoch++;activeJump?.cancel();lifecycle.begin();paused=false;$('pause').textContent='Pause';epoch++;if('speechSynthesis' in window)window.speechSynthesis.cancel();timeout?.cancel();hideOverlay();busy=false;round=0;step=0;pos=4;makeBoard();$('status').textContent='Catch the correct mouse to build the sentence.'}
 document.addEventListener('keydown',e=>{if($('preview').hidden===false)return;if(e.key.toLowerCase()==='p'){e.preventDefault();if(!e.repeat)togglePause();return}const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};if(map[e.key]){e.preventDefault();move(map[e.key])}});// Swipe on the grid: one cardinal move per gesture, never diagonal.
 let touchStart=null;
 $('grid').addEventListener('touchstart',e=>{
